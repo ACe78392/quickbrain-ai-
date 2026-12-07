@@ -122,11 +122,9 @@ async function send(text=input.value){text=text.trim();if(!text||busy)return;inp
  const calcMatch=text.match(/^(?:calculate|maths?|what is)\s*:?\s*(.+)$/i);
  if(calcMatch){try{const answer=calc(calcMatch[1]);addMessage("assistant","The answer is "+answer+".");finish();return}catch(e){}}
  const site=siteIntent(text);if(site){const sb=addMessage("assistant","Here’s your link: "+site.label);attachLink(sb,site);current[current.length-1].link=site;try{window.open(site.url,"_blank","noopener,noreferrer")}catch(e){}finish();return}
- const bubble=addMessage("assistant","");bubble.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
- try{
-   const sample=await claude.use("sample");if(!sample)throw Error("The AI isn’t available here. Open this page inside Claude.");
+ const bubble=addMessage("assistant","");bubble.innerHTML='<span class="typing"><i></i><i></i><i></i></span>'
    const past=current.slice(0,-2).filter(m=>m.text&&!m.error).slice(-12).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}));
-   while(past.length&&past[0].role!=="user")past.shift();
+   fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs})});const
    const msgs=[...past,{role:"user",content:"You are QuickBrain AI, a clear, friendly assistant for maths, coding, writing and explanations. Keep answers concise and easy to follow.\n\n"+text}];
    const r=await sample(msgs,{cache:false,onText:({text})=>{setText(bubble,text)}});
    const answer=(r.text||"").trim();if(!answer)throw Error("Empty response");
